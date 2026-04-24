@@ -51,10 +51,10 @@ export default function Profiles() {
 
             let logoUrl = "";
 
-            // 🔥 SI hay imagen nueva
+            //  SI hay imagen nueva
             if (file) {
 
-                // 📌 1. LISTAR TODOS LOS ARCHIVOS DEL USUARIO
+                //   LISTAR TODOS LOS ARCHIVOS DEL USUARIO
                 const { data: files, error: listError } = await supabase.storage
                     .from('logos')
                     .list(user.id);
@@ -64,7 +64,7 @@ export default function Profiles() {
                     throw new Error("Error listando archivos");
                 }
 
-                // 📌 2. ELIMINAR TODOS LOS ARCHIVOS (clave 🔥)
+                //  ELIMINAR TODOS LOS ARCHIVOS (clave 🔥)
                 if (files && files.length > 0) {
                     const pathsToDelete = files.map(f => `${user.id}/${f.name}`);
 
@@ -78,7 +78,7 @@ export default function Profiles() {
                     }
                 }
 
-                // 📌 3. SUBIR NUEVO LOGO
+                //   SUBIR NUEVO LOGO
                 const fileExt = file.name.split('.').pop();
                 const fileName = `logo.${fileExt}`;
                 const filePath = `${user.id}/${fileName}`;
@@ -92,16 +92,16 @@ export default function Profiles() {
                     throw new Error("Error subiendo imagen");
                 }
 
-                // 📌 4. OBTENER URL
+                //  OBTENER URL
                 const { data: { publicUrl } } = supabase.storage
                     .from('logos')
                     .getPublicUrl(filePath);
 
-                // 📌 5. EVITAR CACHE
+                //  EVITAR CACHE
                 logoUrl = `${publicUrl}?t=${Date.now()}`;
             }
 
-            // 📌 ACTUALIZAR PERFIL
+            //  ACTUALIZAR PERFIL
             const { error: updateError } = await supabase
                 .from("profiles")
                 .update({
@@ -120,7 +120,7 @@ export default function Profiles() {
             }
 
             alert("Perfil actualizado correctamente");
-            navigate("/home");
+            navigate("/dashboard-proveedor");
 
         } catch (error) {
             alert(error.message);
