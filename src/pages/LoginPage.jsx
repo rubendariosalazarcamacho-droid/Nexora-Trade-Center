@@ -21,47 +21,52 @@ export default function LoginPage() {
         e.preventDefault()
         setLoading(true)
 
-        // Aquí es donde Supabase busca en esa tabla "oculta" de auth
-        const { data, error } = await supabase.auth.signInWithPassword({
+        // 1. Intento de inicio de sesión en Auth de Supabase
+        const { data, error: authError } = await supabase.auth.signInWithPassword({
             email: form.email,
             password: form.password
         })
 
-        setLoading(false)
-
-        if (error) {
+        if (authError) {
+            setLoading(false)
             alert("Error al iniciar sesión: Verifica tu correo y contraseña.")
-            console.error(error.message)
+            console.error(authError.message)
             return
         }
 
+        // 2. Si el usuario existe, buscamos su información en la tabla 'profiles'
         if (data.user) {
-
-            // 1. Consultar el rol en profiles
-            const { data: profile, error } = await supabase
+            const { data: profile, error: profileError } = await supabase
                 .from("profiles")
                 .select("Rol")
                 .eq("id", data.user.id)
                 .single();
 
-            if (error) {
-                console.error(error);
-                alert("Error obteniendo el perfil");
+            setLoading(false)
+
+            /**
+             * LÓGICA DE REDIRECCIÓN:
+             * Si hay un error (ej: el perfil no existe aún), 
+             * o si el perfil existe pero no tiene un Rol asignado,
+             * lo enviamos a la página de perfil.
+             */
+            if (profileError || !profile || !profile.Rol) {
+                console.log("Usuario sin perfil completo. Redirigiendo a /perfil...");
+                navigate("/perfil");
                 return;
             }
 
-            // 2. Redirigir según rol
+            // 3. Si tiene perfil y Rol, lo enviamos a su Dashboard correspondiente
             if (profile.Rol === "proveedor") {
                 navigate("/dashboard-proveedor");
             } else if (profile.Rol === "vendedor") {
-                // futuro
+                // Aquí puedes cambiarlo a /dashboard-vendedor cuando lo tengas listo
                 navigate("/home");
             } else {
-                // fallback
+                // Fallback por si acaso
                 navigate("/home");
             }
         }
-
     }
 
     return (

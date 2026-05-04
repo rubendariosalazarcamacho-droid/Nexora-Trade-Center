@@ -1,25 +1,19 @@
 import { useState } from "react"
 import { supabase } from "../services/supabase"
+import { useNavigate } from "react-router-dom" // Añadido
 
 export default function SignUp() {
-
-    const [form, setForm] = useState(
-        {
-            email: "",
-            password: ""
-        }
-    )
+    const navigate = useNavigate() // Inicializado
+    const [form, setForm] = useState({
+        email: "",
+        password: ""
+    })
 
     function handleChange(e) {
-        console.log("nombre del input: " + e.target.name)
-        console.log("valor del input: " + e.target.value)
-
         setForm({
             ...form,
-            [e.target.name]: e.target.value  // debe llevar corchetes por obligación, va y busca si existe el name en "form" y le asigna el valor, sino no se ponen corchetes crea otra propiedad
-
+            [e.target.name]: e.target.value
         })
-
     }
 
     async function handleSubmit(e) {
@@ -30,30 +24,28 @@ export default function SignUp() {
             password: form.password
         })
 
-        console.log(data)
-
-        // Mensaje genérico para no dar pistas a terceros
         if (error) {
-            alert("No se pudo completar el registro. Por favor, verifica los datos o intenta más tarde.")
-            console.error("Detalle técnico (solo para ti):", error.message)
+            alert("No se pudo completar el registro: " + error.message)
             return
         }
 
-        if (data) {
-            alert("Si los datos son correctos, recibirás un correo de confirmación en breve.")
-            setForm({ email: "", password: "" })
+        if (data.user) {
+            alert("Registro exitoso. Ahora completa tu perfil para continuar.")
+            // Redirigir inmediatamente a completar perfil
+            navigate("/perfil") 
         }
-    }  
+    }   
 
-    
-   
     return (
         <main>
-            <div className="flex justify-center"><img className="mt-[50px] w-[120px] " src="/images/user2.svg" alt="icono usuario" /></div>
-            <form onSubmit={handleSubmit} className="flex flex-col items-center p-12 gap-4">
-                <input name="email" value={form.email} className="w-full h-[50px] border-2 border-[#5294E2] pl-4 rounded-2xl bg-gray-100" type="email" onChange={handleChange} placeholder="email" />
-                <input name="password" value={form.password} className="w-full h-[50px] border-2 border-[#5294E2] pl-4 rounded-2xl bg-gray-50" type="password" onChange={handleChange} placeholder="password" />
-                <button className="w-full h-[50px] bg-[#5294E2] pl-4 rounded-3xl text-white font-bold mt-8" type="submit">Registrarse</button>
+            <div className="flex justify-center">
+                <img className="mt-[50px] w-[120px]" src="/images/user2.svg" alt="icono usuario" />
+            </div>
+            <form onSubmit={handleSubmit} className="flex flex-col items-center p-12 gap-4 max-w-md mx-auto">
+                <h2 className="text-2xl font-bold text-[#5294E2] mb-2">Crear Cuenta</h2>
+                <input name="email" value={form.email} className="w-full h-[50px] border-2 border-[#5294E2] pl-4 rounded-2xl bg-gray-100" type="email" onChange={handleChange} placeholder="email" required />
+                <input name="password" value={form.password} className="w-full h-[50px] border-2 border-[#5294E2] pl-4 rounded-2xl bg-gray-50" type="password" onChange={handleChange} placeholder="password" required />
+                <button className="w-full h-[50px] bg-[#5294E2] rounded-3xl text-white font-bold mt-8" type="submit">Registrarse</button>
             </form>
         </main>
     )
